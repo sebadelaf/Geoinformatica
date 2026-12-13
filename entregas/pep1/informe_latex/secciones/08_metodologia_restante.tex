@@ -1,0 +1,13 @@
+\chapter{Metodología restante}
+\label{sec:metodologia}
+
+Para la PEP~2 quedan cuatro problemas, cada uno con su forma de medir el error.
+
+\begin{enumerate}
+  \item \textbf{Referencia local para el embedding.} Hoy el umbral es el percentil 95 de toda la región. En la PEP~2, cada glaciar se comparará con el anillo de terreno que lo rodea, a \SIrange{100}{300}{\metre}, para controlar la nieve y la exposición locales, y con promedios de parches de terreno de su mismo tamaño en vez de píxeles sueltos. La prueba se hará en los pares anteriores a 2020. \emph{Error:} sensibilidad y precisión frente a \textcite{ugalde2026small}, como en las tablas~\ref{tab:contingencia} y~\ref{tab:pares}.
+  \item \textbf{Validación espacial por bloques.} Los umbrales (NDSI, p95 del fondo y mínimo de píxeles) se calibrarán en la mitad de las subsubcuencas (\cod{COD_SSCUEN}) y se evaluarán en la otra mitad, para no premiar la autocorrelación entre glaciares vecinos \parencite{roberts2017cross}. \emph{Error:} sensibilidad y precisión en los bloques de prueba, con su variación entre particiones.
+  \item \textbf{Revisión de los 44 candidatos.} Cada ficha del agente se contrastará con imágenes de alta resolución. \emph{Error:} la proporción de veredictos correctos y el número de cifras que el agente da sin haber llamado una herramienta, con meta de cero.
+  \item \textbf{Contexto topográfico con SurtGIS.} Del Copernicus DEM de \SI{30}{\metre} se derivarán pendiente, orientación, sombreado y curvatura con \cod{surtgis terrain all} \parencite{parra2026surtgis}, para explicar por qué unos glaciaretes conservan hielo y otros no. Ya se observa que los falsos positivos están unos \SI{560}{\metre} más abajo (mediana de \cod{HMEDIA}). Además, el NDSI de un glaciar se recalculará con el compuesto STAC de SurtGIS, como quinta verificación independiente de la tabla~\ref{tab:verif}. \emph{Error:} diferencia del NDSI medio entre ambas vías y cambio en la precisión al agregar la topografía.
+\end{enumerate}
+
+En paralelo se medirá la sensibilidad de cada señal según el tamaño del glaciar, para fijar desde qué área es confiable.

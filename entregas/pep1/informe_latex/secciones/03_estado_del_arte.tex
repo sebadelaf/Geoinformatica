@@ -1,0 +1,29 @@
+\chapter{Estado del arte}
+
+\section{Pérdida de glaciares pequeños en los Andes centrales}
+
+Los glaciares andinos pierden masa de forma sostenida desde comienzos de siglo. \textcite{dussaillant2019andes} estimaron dos décadas de pérdida a lo largo de toda la cordillera, y \textcite{hugonnet2021accelerated} mostraron que la pérdida global se aceleró después de 2000. En Chile central, el inventario de la DGA \parencite{barcaza2017inventory} y los estudios de cuencas específicas documentan el mismo patrón. En el Maipo, \textcite{fariasbarahona2020maipo} midieron 60 años de cambios de elevación y masa de sus glaciares, y \textcite{ayala2020maipo} reconstruyeron su aporte al caudal desde 1955.
+
+La megasequía iniciada en 2010 \parencite{garreaud2017megadrought,garreaud2020megadrought} y los inviernos de hipersequía de 2019 y 2021 \parencite{garreaud2025hyperdrought} redujeron la nieve que alimenta a los cuerpos más pequeños. Los glaciares muy pequeños responden con rapidez y pueden desaparecer en pocos años \parencite{huss2016small}. \textcite{ugalde2025ice} identificaron glaciaretes del Desierto y los Andes Centrales que perdieron su hielo entre 2018 y 2023, y \textcite{ugalde2026small} publicaron la lista de los que se pueden dar por desaparecidos, confirmados con imágenes de alta resolución.
+
+Estos trabajos dependen de una revisión visual caso a caso, que es costosa y difícil de repetir cada año. Esa limitación motiva la búsqueda de señales automáticas.
+
+\section{Teledetección de nieve y hielo}
+
+El índice de nieve de diferencia normalizada (NDSI) aprovecha que la nieve y el hielo reflejan mucho en el visible y poco en el infrarrojo de onda corta. \textcite{dozier1989spectral} propuso el umbral de \num{0.4}, que \textcite{hall1995development} adoptaron para el producto global de MODIS. Con Sentinel-2 \parencite{drusch2012sentinel}, la resolución baja a \SIrange{10}{20}{\metre}, suficiente para cartografiar glaciares de montaña \parencite{kaab2016sentinel,paul2016sentinel}.
+
+El NDSI tiene dos límites conocidos que importan para los glaciaretes. Primero, no separa el hielo de la nieve estacional, así que una sola fecha confunde un verano nevado con un glaciar sano. Segundo, el hielo sucio o cubierto de detritos queda bajo el umbral \parencite{paul2016sentinel}. Además, a \SI{20}{\metre} un glaciarete de \SI{0.005}{\square\kilo\metre} ocupa unos 12 píxeles, y los de borde mezclan hielo y roca.
+
+\section{Modelos fundacionales y embeddings satelitales}
+
+Los modelos fundacionales de observación de la Tierra aprenden, a partir de muchos sensores y fechas, una representación compacta de cada lugar. AlphaEarth Foundations \parencite{brown2025alphaearth} publica un vector de 64 dimensiones por píxel de \SI{10}{\metre}, para cada año desde 2017. Ese vector integra Sentinel-1, Sentinel-2, Landsat y otras fuentes, y se puede consultar en Google Earth Engine \parencite{gorelick2017google} sin entrenar modelos propios. La promesa es detectar cambios sin elegir un índice a mano.
+
+Sin embargo, el embedding es un resumen anual: mezcla el invierno y el verano. No hay evaluaciones publicadas de su capacidad para detectar la pérdida de cuerpos de hielo de pocas decenas de píxeles.
+
+\section{Agentes de IA para SIG}
+
+Los modelos de lenguaje que usan herramientas se proponen como «SIG autónomos» \parencite{li2023autonomous}. Los bancos de prueba recientes muestran que estos agentes fallan sobre todo en relaciones espaciales y que a veces inventan respuestas a tareas imposibles \parencite{krechetova2025geobenchx,zhang2025geoanalystbench}. También muestran que mejoran mucho cuando las herramientas son deterministas y están bien documentadas \parencite{lin2024shapefilegpt}. Por eso, en este proyecto el agente solo decide qué calcular, y los cálculos los hace código del grupo.
+
+\section{Vacío que aborda el proyecto}
+
+Existen listas de glaciaretes desaparecidos hechas a mano \parencite{ugalde2025ice,ugalde2026small}, índices clásicos con límites conocidos y embeddings anuales que nadie ha evaluado sobre hielo pequeño. Este proyecto compara, glaciar por glaciar, las dos señales automáticas contra la lista publicada, en una subcuenca completa y con un umbral explícito para los glaciares demasiado pequeños para medirse.

@@ -86,8 +86,8 @@ def main():
         nunca = fp[[c for c in fp.columns if c.startswith("area_nieve_m2_")]].fillna(0).max(axis=1) == 0
         print(f"\nFalsos positivos del NDSI: {len(fp)}")
         print(f"  sin NDSI >= {C.NDSI_UMBRAL} en NINGÚN año 2018-2024 (ni en veranos nevados): {int(nunca.sum())}")
-        print(f"  con hielo en {C.VENTANA_INICIAL[0]}-{C.VENTANA_INICIAL[-1]} y sin hielo al final (candidatos a "
-              f"pérdida no listada): {int((fp['area_min_inicial_m2'].fillna(0) > 0).sum())}")
+        print(f"  con hielo en {C.VENTANA_INICIAL[0]}-{C.VENTANA_INICIAL[-1]} y cero en algún verano final (candidatos "
+              f"a revisar): {int((fp['area_min_inicial_m2'].fillna(0) > 0).sum())}")
         if "CUBIERTO" in fp:
             print("  CUBIERTO (IPG) en los falsos positivos:", fp["CUBIERTO"].fillna("vacío").value_counts().to_dict())
             print("  CUBIERTO (IPG) en el resto:", t.loc[~t.index.isin(fp.index), "CUBIERTO"].fillna("vacío").value_counts().to_dict())

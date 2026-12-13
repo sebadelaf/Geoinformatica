@@ -12,3 +12,15 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+# Archivos auxiliares de LaTeX
+informe_latex/*.aux
+informe_latex/*.bbl
+informe_latex/*.bcf
+informe_latex/*.blg
+informe_latex/*.fdb_latexmk
+informe_latex/*.fls
+informe_latex/*.log
+informe_latex/*.out
+informe_latex/*.run.xml
+informe_latex/*.toc
+informe_latex/main.pdf

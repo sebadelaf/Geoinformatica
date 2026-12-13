@@ -1,0 +1,46 @@
+\chapter{Diseño del agente}
+
+\section{Qué hace y qué se pierde sin él}
+
+El agente revisa caso a caso los glaciaretes que el NDSI marca como posible pérdida, empezando por los 44 candidatos de la sección~\ref{sec:validacion} y, dentro de ellos, por los 16 que dan cero en 2022 y en 2023. Para cada uno consulta la serie NDSI, el cambio de embedding, el ruido de fondo, el tamaño y la topografía. Con eso redacta una ficha con un veredicto (\enquote{pérdida probable}, \enquote{nieve estacional} o \enquote{no concluyente}), y cada cifra de la ficha cita la herramienta que la produjo. Sin el agente queda una tabla de 322 filas y 24 columnas que, según la validación, genera 141 falsas alarmas; el agente es la etapa que las revisa y explica una por una.
+
+\section{Herramientas}
+
+Son deterministas: el modelo decide qué calcular y el código calcula (tabla~\ref{tab:herramientas}). El detalle está en \cod{AGENTE.md}, y el código en \cod{src/herramientas.py}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Herramientas del agente.}
+\label{tab:herramientas}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.9cm}>{\raggedright}p{3.1cm}>{\raggedright}X>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Herramienta & Entradas & Salida y decisión espacial & Estado \\
+\midrule
+\cod{contar_glaciares} & \cod{cod_scuen}, \cod{clase} & $n$ y área en \si{\square\kilo\metre}; selección por atributo, área en EPSG:32719 & Implementada y probada \\
+\cod{ndsi_por_glaciar} & \cod{id_glaciar}, \cod{anio} (2018--2024) & Fracción y \si{\square\metre} con $\mathrm{NDSI} \geq 0{,}4$ y píxeles válidos; grilla de \SI{20}{\metre}, píxel por centro & Implementada y probada \\
+\cod{cambio_embedding} & \cod{id_glaciar}, \cod{anio_a}, \cod{anio_b} & $1 - \cos$ medio y número de píxeles; grilla de \SI{10}{\metre} & Implementada \\
+\cod{umbral_fondo} & \cod{anio_a}, \cod{anio_b}, percentil & Umbral del terreno sin glaciar; envolvente más \SI{2}{\kilo\metre}, menos un margen de \SI{300}{\metre} & Diseñada \\
+\cod{contexto_topografico} & \cod{id_glaciar} & Altura, pendiente y orientación; Copernicus DEM de \SI{30}{\metre}, media sobre el polígono & Diseñada \\
+\cod{estado_segun_ugalde} & \cod{id_glaciar} & Clase de desaparición o «no listado»; cruce por atributo \cod{COD_GLA} & Diseñada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Toda herramienta devuelve un resultado y una traza con la herramienta, los parámetros, el archivo fuente y el valor devuelto. Si los datos no alcanzan, responde \enquote{no se puede} y da la razón.
+
+\section{Ejemplo de traza}
+
+Es la salida real para el glaciarete CL105706051@ en 2023, sin el campo \cod{hora}. Se reproduce con \cod{src/herramientas.py}:
+{\setstretch{1.0}\small
+\begin{verbatim}
+{"herramienta": "ndsi_por_glaciar",
+ "parametros": {"id_glaciar": "CL105706051@", "anio": 2023},
+ "fuente": "resultados/ndsi_por_glaciar.csv",
+ "resultado": {"frac_nieve": 0.509, "area_nieve_m2": 126800.0,
+               "n_pix_validos": 623, "no_concluyente": false}}
+\end{verbatim}
+}
+
+\section{Set de control}
+
+El archivo \cod{control/preguntas_control.csv} tiene 28 preguntas con su respuesta calculada sin el agente. Cinco son imposibles de responder con los datos (proyección a 2030, NDSI de 2010, balance de masa, temperatura del aire y un glaciar inexistente) y dos son trampas: selección por caja en vez de por código, y área medida en grados.

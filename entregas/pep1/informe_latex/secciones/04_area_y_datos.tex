@@ -1,0 +1,30 @@
+\chapter{Área de estudio y datos}
+
+El área es la subcuenca BNA 0570 (Maipo alto, Región Metropolitana). Contiene 322 glaciaretes del IPG2022, con un total de \SI{20.32}{\square\kilo\metre} y un área mediana de \SI{0.0387}{\square\kilo\metre}, equivalente a unos 97 píxeles de \SI{20}{\metre} (\cod{resultados/inventario_resumen.csv}, producido por \cod{src/inventario.py}). La figura~\ref{fig:ubicacion} muestra su ubicación.
+
+Los glaciares se seleccionan por el atributo \cod{COD_SCUEN} y no por una caja. La caja envolvente de la subcuenca intersecta glaciares de cuencas vecinas y entrega 438 glaciaretes en vez de 322 (\cod{src/revisar.py caja}). Todas las medidas se hacen en EPSG:32719 (WGS84 / UTM 19S): el área queda entera en la zona 19 (\ang{72} O a \ang{66} O) y coincide con las teselas nativas de Sentinel-2 (19HCC, 19HCD, 19HDC y 19HDD), así que no hay que reproyectar las imágenes.
+
+\figuraopcional{figuras/ubicacion.png}{\textwidth}{%
+  \caption{Ubicación de la subcuenca Maipo alto (BNA 0570) y sus 322 glaciaretes. Fuente: IPG2022 (DGA); mapa base: Esri World Imagery. CRS: EPSG:32719. Hecho en QGIS (\cod{proyectoQGIS.qgz}).}
+  \label{fig:ubicacion}}
+
+La tabla~\ref{tab:datos} resume los datos. El detalle de cada fuente, con fechas de descarga y la declaración de qué es real y qué simulado, está en \cod{PROCEDENCIA_DATOS.md}. Todos los datos de los resultados son reales.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Datos utilizados.}
+\label{tab:datos}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{2.2cm}>{\raggedright}X>{\raggedright}p{2.4cm}>{\raggedright}p{1.6cm}>{\raggedright}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+Dato & Fuente & Fecha del dato & Resolución & Licencia & CRS \\
+\midrule
+IPG2022 & DGA, MOP & Imágenes base 2013--2022 & Vectorial & Pública (DGA) & EPSG:5360 $\to$ 32719 \\
+Sentinel-2 L2A & Copernicus, vía Microsoft Planetary Computer & Feb.--mar.\ 2018--2024 & \SI{20}{\metre} (B11) & Copernicus (libre) & EPSG:32719 \\
+Sentinel-2 SR armonizado & Copernicus, vía Google Earth Engine (solo verificación) & Feb.--mar.\ 2023 & \SI{20}{\metre} & Copernicus (libre) & EPSG:32719 \\
+Satellite Embedding V1 & Google y Google DeepMind \parencite{brown2025alphaearth}, Earth Engine & Anual 2017--2024 & \SI{10}{\metre}, 64 bandas & CC~BY~4.0 & EPSG:32719 \\
+Suplementario de \textcite{ugalde2026small} & \emph{Annals of Glaciology} (Cambridge) & Confirmaciones 2020--2023 & Tabla por glaciar & Acceso abierto & WGS84 (lat., lon.) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las licencias son las siguientes: el IPG2022 es un dato público de la DGA, de descarga libre y citando la fuente; Sentinel-2 se rige por los Copernicus Sentinel Data Terms (uso libre y abierto); los embeddings, por CC~BY~4.0 con atribución a Google y Google DeepMind, y el suplementario de \textcite{ugalde2026small} acompaña a un artículo de acceso abierto en \emph{Annals of Glaciology}.

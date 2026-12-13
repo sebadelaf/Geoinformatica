@@ -13,6 +13,8 @@ FIGURAS = RAIZ / "figuras"
 # Área de estudio: subcuenca BNA del Maipo alto en el IPG2022.
 # Se selecciona por atributo, no por caja: la caja trae glaciares de cuencas vecinas.
 COD_SCUEN = "0570"
+# Caja envolvente (oeste, sur, este, norte; grados). Solo para mostrar cuánto cambia el conteo.
+CAJA = (-70.38, -34.30, -69.77, -33.05)
 CLASE = "GLACIARETE"
 
 # CRS de medición: WGS84 / UTM 19S. Áreas en m², distancias en m.
@@ -42,9 +44,10 @@ EMB_RES_M = 10
 ANIO_BASE = 2018
 ANIOS = list(range(2017, 2025))       # disponibilidad de AlphaEarth: 2017-2024
 ANIOS_NDSI = list(range(2018, 2025))  # veranos (feb-mar) 2018-2024
-# El NDSI de fin de verano sigue a la nieve del invierno anterior: 2019, 2021 y 2024
-# salen altos y 2020, 2022 y 2023 bajos (tras los inviernos de hipersequía 2019 y 2021).
-# Por eso se comparan años de POCA nieve, donde lo que queda con NDSI alto es hielo.
+# El NDSI de fin de verano sigue a la nieve del invierno anterior: 2018, 2019, 2021 y 2024
+# salen altos y 2020, 2022 y 2023 bajos (2020 y 2022 siguen a las hipersequías de 2019 y 2021).
+# Por eso se comparan años de POCA nieve: reduce la nieve estacional, aunque no la elimina.
+VERANOS_SECOS = (2020, 2022, 2023)
 # Par principal (tabla, mapa y verificación): dos años de poca nieve, 3 años aparte.
 PAR_PRINCIPAL = (2020, 2023)
 # Métrica robusta: área mínima de cada glaciar en una ventana inicial y una final.

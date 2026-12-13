@@ -1,0 +1,25 @@
+\chapter{Plan hasta la PEP 2 y riesgos}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Plan hasta la PEP 2. Las dos primeras tareas van en paralelo.}
+\begin{tabularx}{\textwidth}{@{}lX>{\raggedright\arraybackslash}p{3cm}@{}}
+\toprule
+Fechas & Tarea & Responsable \\
+\midrule
+16--21 dic. & Referencia local del embedding y bloques por subsubcuenca & Josepha Gaete \\
+16--21 dic. & Herramientas pendientes y sus pruebas & Milovan Valenzuela \\
+22--29 dic. & Agente: bucle sobre los candidatos, fichas y trazas & Diego Fernández \\
+30 dic.--3 ene. & Set de control completo (20 a 40 preguntas) y evaluación del agente & Álvaro Zamorano \\
+4--7 ene. & Revisión de fichas con alta resolución, informe y demo & Sebastián Delafuente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Riesgo principal: glaciaretes más chicos que unos pocos píxeles}
+
+El riesgo está confirmado y cuantificado: los desaparecidos tienen un área mediana de \SI{0.0047}{\square\kilo\metre}, unos 12 píxeles de \SI{20}{\metre}. Se enfrenta con el umbral de no concluyente y declarando la sensibilidad por tamaño. Un glaciar bajo ese umbral se informa como no medible, sin clasificarlo.
+
+\section{Otros riesgos}
+
+El plan dura poco más de tres semanas, con las fiestas de fin de año en medio. Si el tiempo no alcanza, el agente revisará primero los 16 candidatos con área cero en 2022 y en 2023, y después el resto de los 44. Para la cuota de Earth Engine, los resultados se guardan en caché en \cod{resultados/}. El costo de tokens del agente se registra en cada corrida, y las salidas de las herramientas también quedan en caché.

@@ -1,0 +1,25 @@
+\chapter{Verificación}
+
+Cuatro cifras del informe se recalcularon por un camino independiente con \cod{src/verificar.py}; la tabla~\ref{tab:verif} muestra los resultados, guardados en \cod{resultados/verificacion.csv}. En todos los casos la diferencia es menor a \SI{1.2}{\percent}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Verificación independiente de cuatro cifras.}
+\label{tab:verif}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.1cm}>{\raggedright}X r >{\raggedright}X r r@{}}
+\toprule
+Cifra & Camino 1 & Valor & Camino 2 & Valor & Dif. \\
+\midrule
+Área total (\si{\square\kilo\metre}) & GeoPandas, EPSG:32719 & 20,3186 & Área geodésica, elipsoide WGS84 (\cod{pyproj.Geod}) & 20,3307 & \SI{-0.06}{\percent} \\
+Área total (\si{\square\kilo\metre}) & GeoPandas, EPSG:32719 & 20,3186 & Atributo \cod{AREA_KM2} del IPG2022 & 20,3186 & $\approx 0$ \\
+Fracción NDSI $\geq 0{,}4$, CL105706051@, 2023 & Planetary Computer (623 píxeles) & 0,5088 & Earth Engine, \cod{S2_SR_HARMONIZED} (624 píxeles) & 0,5032 & \SI{1.1}{\percent} \\
+Cambio de embedding, CL105706051@, 2020--2023 & \cod{reduceRegions} (\num{2494} píxeles) & 0,03481 & NumPy píxel a píxel (\num{2494} píxeles) & 0,03482 & \SI{-0.01}{\percent} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La diferencia de \SI{-0.06}{\percent} en el área corresponde a la deformación de escala de UTM. La coincidencia exacta con \cod{AREA_KM2} indica que la DGA también midió en UTM 19S, así que esa comparación confirma el filtro del inventario más que el cálculo del área.
+
+La diferencia de \SI{1.1}{\percent} en el NDSI viene de que las dos colecciones no usan exactamente las mismas escenas. Esa comparación también confirma que la corrección del desfase del baseline 04.00 está bien hecha, porque Earth Engine entrega esas imágenes ya armonizadas.
+
+El código tiene además 8 pruebas automáticas (\cod{pytest}), siete con datos sintéticos y una con el inventario del repositorio. Entre ellas, el conteo de píxeles por polígono contra un caso calculado a mano.

@@ -93,3 +93,13 @@ def test_ndsi_anio_imposible(tmp_path):
 def test_embedding_fuera_de_rango(tmp_path):
     out = H.cambio_embedding("A", 2016, 2023, ruta=tmp_path / "no_existe.csv")
     assert out["resultado"]["no_se_puede"]
+
+
+def test_contar_glaciares_con_el_inventario_del_repositorio(monkeypatch, tmp_path):
+    # Máquina limpia: sin el IPG2022 completo, la herramienta usa el inventario filtrado
+    monkeypatch.setattr(C, "IPG_CRUDO", tmp_path / "no_existe.shp")
+    out = H.contar_glaciares()
+    assert out["resultado"]["n"] == 322
+    assert out["resultado"]["area_km2"] == pytest.approx(20.32, abs=0.005)
+    assert out["traza"]["fuente"] == "datos/glaciaretes_maipo_32719.gpkg"
+    assert H.contar_glaciares("0571")["resultado"]["no_se_puede"]   # no inventa un cero

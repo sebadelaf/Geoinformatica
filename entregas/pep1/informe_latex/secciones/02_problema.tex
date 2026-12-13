@@ -1,0 +1,21 @@
+\chapter{Problema, pregunta e hipótesis}
+
+Los glaciaretes son los cuerpos de hielo más pequeños del inventario y los primeros en desaparecer cuando el clima se vuelve más cálido y seco \parencite{huss2016small}. En los Andes centrales de Chile, una década de megasequía \parencite{garreaud2017megadrought,garreaud2020megadrought} y los inviernos de hipersequía de 2019 y 2021 \parencite{garreaud2025hyperdrought} aceleraron esa pérdida \parencite{ugalde2025ice}.
+
+Vigilarlos con satélites es difícil. Muchos ocupan apenas decenas de píxeles de Sentinel-2, y el índice de nieve clásico no distingue entre hielo y nieve estacional. Los modelos fundacionales de observación de la Tierra resumen cada píxel en un vector aprendido de varios sensores y del tiempo \parencite{brown2025alphaearth}. Si ese vector capturara cambios que el NDSI no ve, como textura, detritos o humedad, serviría para vigilar estos cuerpos de hielo a bajo costo.
+
+\section{Pregunta}
+
+¿Detectan los embeddings satelitales anuales AlphaEarth la desaparición de glaciaretes del Maipo alto antes que el índice de nieve NDSI?
+
+\section{Hipótesis inicial}
+
+El cambio de embedding de un glaciarete supera el ruido del terreno sin glaciar al menos un año antes de que su área con $\mathrm{NDSI} \geq 0{,}4$ llegue a cero.
+
+\section{Hipótesis alternativa}
+
+Se planteó tras los primeros resultados. El embedding anual integra las condiciones de todo el año, incluida la nieve del invierno. Por eso su cambio refleja sobre todo la variación de la nieve estacional, y no detecta la pérdida de hielo de cuerpos de menos de \SI{0.01}{\square\kilo\metre}.
+
+\section{Cómo se responde}
+
+Las dos señales se comparan glaciar por glaciar contra el ruido de fondo del terreno sin glaciar y contra un dato independiente: los glaciaretes que \textcite{ugalde2026small} confirman como desaparecidos con imágenes de alta resolución.

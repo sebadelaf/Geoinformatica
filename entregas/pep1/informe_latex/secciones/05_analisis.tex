@@ -1,0 +1,175 @@
+\chapter{Análisis espacial}
+
+\section{Método}
+
+El análisis corre de punta a punta con los scripts de \cod{src/}, y todas las decisiones espaciales están en \cod{src/config.py}.
+
+\begin{enumerate}
+  \item \textbf{Inventario} (\cod{inventario.py}). Se filtran \cod{CLASIFICA = GLACIARETE} y \cod{COD_SCUEN = 0570} sobre los \num{26180} polígonos del IPG2022, se reproyecta de EPSG:5360 a EPSG:32719 y se calcula el área.
+  \item \textbf{NDSI} (\cod{ndsi.py}). Se usan escenas Sentinel-2 L2A del 1 de febrero al 31 de marzo de cada año entre 2018 y 2024, con menos de \SI{10}{\percent} de nubes; son entre 17 y 24 fechas por año, listadas en \cod{resultados/ndsi_escenas.csv}. Se descartan las clases SCL de sin dato, saturado, sombra de nube, nube y cirro, y se corrige el desfase de $-1000$ del baseline 04.00. Luego se calcula $\mathrm{NDSI} = (B3 - B11)/(B3 + B11)$ en una grilla de \SI{20}{\metre}, se toma la mediana temporal y se hace la estadística zonal.
+  \item \textbf{Cambio de embedding} (\cod{embeddings.py}). Los vectores AlphaEarth tienen largo uno, así que el cambio por píxel entre los años $a$ y $b$ es $1 - \mathbf{e}_a \cdot \mathbf{e}_b$. Se promedia sin ponderar sobre el polígono y se calculan 13 pares de años: base 2018, años consecutivos y 2020--2023.
+  \item \textbf{Ruido de fondo} (\texttt{embeddings.py -{}-fondo}). Es la distribución del mismo cambio en el terreno sin glaciar: la envolvente convexa de los glaciares más \SI{2}{\kilo\metre}, menos los glaciares con un margen de \SI{300}{\metre}, muestreada a \SI{30}{\metre}. Su percentil 95 define el cambio significativo de cada par.
+  \item \textbf{Tabla por glaciar} (\cod{tabla.py}). Une las señales con una fila por glaciarete; el resultado queda en \cod{resultados/por_glaciar.csv}.
+  \item \textbf{Validación} (\cod{validar_ugalde.py}). Se cruza por el atributo \cod{COD_GLA} con el suplementario de \textcite{ugalde2026small}. Los 17 registros de la subcuenca unen con el inventario, sin registros sin unir.
+\end{enumerate}
+
+Los cálculos usan GeoPandas y Rasterio, y no SurtGIS, el motor ráster del curso \parencite{parra2026surtgis,parra2026surtgissoftware}. La razón es que el NDSI se calcula sobre los cubos de Planetary Computer con \cod{odc-stac} y el embedding se reduce dentro de Earth Engine, de modo que el paso ráster local es solo la estadística zonal. SurtGIS se incorporará en la PEP~2 para el contexto topográfico (capítulo~\ref{sec:metodologia}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Decisiones espaciales y su justificación.}
+\label{tab:decisiones}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.2cm}>{\raggedright}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Decisión & Valor & Justificación \\
+\midrule
+Selección del área & Atributo \cod{COD_SCUEN = 0570} & La caja envolvente agrega 116 glaciaretes de cuencas vecinas. \\
+CRS de medida & EPSG:32719 & Áreas en metros; el área cae entera en la zona 19. \\
+Pertenencia de un píxel & Su centro cae en el polígono & Misma regla en Python y en Earth Engine (reductor no ponderado), lo que permite la verificación cruzada. \\
+Umbral de nieve o hielo & $\mathrm{NDSI} \geq 0{,}4$ & Umbral clásico \parencite{dozier1989spectral,hall1995development}. \\
+Meses & Febrero y marzo & Fin del verano austral, cuando la nieve estacional es mínima. \\
+Mínimo de píxeles & 10 de \SI{20}{\metre} o 40 de \SI{10}{\metre} & Bajo ese tamaño, el glaciar se marca como no concluyente en vez de clasificarse. \\
+Años comparados & 2020 y 2023 & Ambos son veranos de poca nieve (sección~\ref{sec:resultados}). \\
+Métrica robusta & Área mínima 2018--2020 frente a 2022--2024 & Reduce el efecto de un solo verano nevado. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{El NDSI de fin de verano sigue a la nieve del invierno anterior}
+
+Los veranos que siguen a los inviernos de hipersequía de 2019 y 2021, es decir 2020 y 2022, tienen la mitad del área que los veranos nevados (tabla~\ref{tab:ndsi}, figura~\ref{fig:serie}). Esto concuerda con \textcite{garreaud2025hyperdrought}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{NDSI de fin de verano en los 322 glaciaretes. Fuente: \cod{src/revisar.py ndsi} sobre \cod{resultados/ndsi_por_glaciar.csv}.}
+\label{tab:ndsi}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Verano & Fechas & Área NDSI $\geq 0{,}4$ (\si{\square\kilo\metre}) & Fracción mediana & No concluyentes \\
+\midrule
+2018 & 17 & 11,95 & 0,76 & 17 \\
+2019 & 19 & 12,79 & 0,83 & 17 \\
+2020 & 22 & 7,12  & 0,18 & 17 \\
+2021 & 17 & 13,60 & 0,92 & 21 \\
+2022 & 19 & 6,16  & 0,04 & 17 \\
+2023 & 24 & 6,06  & 0,07 & 17 \\
+2024 & 20 & 11,37 & 0,63 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figuraopcional{figuras/serie_ndsi.png}{0.72\textwidth}{%
+  \caption{Área total con $\mathrm{NDSI} \geq 0{,}4$ en los 322 glaciaretes, por verano. Los veranos de poca nieve (2020, 2022 y 2023) marcan el piso de la serie. Script: \cod{src/figura_serie_ndsi.py}.}
+  \label{fig:serie}}
+
+\subsection{Entre veranos de poca nieve, el área baja 15\,\% en tres años}
+
+Pasa de \SI{7.12}{\square\kilo\metre} en 2020 a \SI{6.06}{\square\kilo\metre} en 2023. Comparar dos veranos de poca nieve reduce el efecto de la nieve estacional, pero no lo elimina: 136 glaciaretes bajan, 110 quedan igual y 76 suben (\cod{src/revisar.py candidatos}). La baja es, entonces, un indicio de pérdida de hielo y no una medida directa. La tabla~\ref{tab:top} muestra los glaciaretes con mayor pérdida.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Glaciaretes concluyentes con mayor pérdida de área con $\mathrm{NDSI} \geq 0{,}4$ entre 2020 y 2023. Fuente: \cod{src/tabla.py}, \cod{resultados/top10_perdida_ndsi.csv}.}
+\label{tab:top}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Glaciar & Área IPG (\si{\square\kilo\metre}) & 2020 (\si{\square\metre}) & 2023 (\si{\square\metre}) & Pérdida & Cambio embedding \\
+\midrule
+CL105706051@ & 0,250 & \num{182000} & \num{126800} & \SI{-30}{\percent} & 0,035 \\
+CL105700198@ & 0,190 & \num{86800}  & \num{36400}  & \SI{-58}{\percent} & 0,028 \\
+CL105706041B & 0,144 & \num{116400} & \num{68800}  & \SI{-41}{\percent} & 0,059 \\
+CL105706041A & 0,169 & \num{90400}  & \num{44000}  & \SI{-51}{\percent} & 0,049 \\
+CL105705104@ & 0,094 & \num{35600}  & \num{1600}   & \SI{-96}{\percent} & 0,046 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{El cambio de embedding no sigue esa baja}
+
+En 2020--2023, ningún glaciarete concluyente supera el percentil 95 del terreno sin glaciar: 0 de 306, con umbral \num{0.096} y mediana \num{0.033} (figura~\ref{fig:mapa}). Los glaciares superan el ruido sobre todo cuando cambia el régimen de nieve: lo hace el \SI{50}{\percent} entre 2019 y 2020, el \SI{43}{\percent} entre 2021 y 2022 y el \SI{0}{\percent} entre 2022 y 2023 (\cod{src/revisar.py umbral}).
+
+La correlación de rangos de Spearman entre el cambio de embedding 2020--2023 y la pérdida por NDSI es de \num{0.03} en valor absoluto ($n = 304$) y \num{0.02} en valor relativo ($n = 203$, los que tenían señal en 2020). Con la métrica de mínimos sube a \num{0.12}, apenas sobre el umbral de significancia al \SI{5}{\percent} ($|\rho| > 0{,}11$). Con el área del glaciar llega a \num{0.15} (\cod{src/revisar.py correlacion}).
+
+\figuraopcional{figuras/mapa_cambio_embedding_lamina.png}{0.62\textwidth}{%
+  \caption{Cambio de embedding AlphaEarth entre 2020 y 2023 por glaciarete; en gris, los no concluyentes. Fuente: IPG2022 (DGA) y Satellite Embedding V1 (Google). CRS: EPSG:32719. Script: \texttt{src/mapa.py -{}-lamina}.}
+  \label{fig:mapa}}
+
+\section{Validación contra el estudio publicado}
+\label{sec:validacion}
+
+\textcite{ugalde2026small} listan 321 glaciares desaparecidos entre Antofagasta y Ñuble, confirmados con imágenes de alta resolución de 2020 a 2023. Diecisiete están en la subcuenca 0570: 2 como «Entirely vanished» y 15 como «Presumably vanished». El suplementario trae los 321 glaciares que informa el artículo, así que el resto se trata como no desaparecido. «Presumably vanished» significa que no se ve hielo, pero que sin terreno no se descarta hielo cubierto por detritos.
+
+\subsection{El tamaño separa a los desaparecidos}
+
+Su área mediana es de \SI{0.0047}{\square\kilo\metre}, frente a \SI{0.0430}{\square\kilo\metre} del resto. Ocho de los 17 quedan bajo el umbral de 10 píxeles de \SI{20}{\metre}; en el resto, solo 10 de 305.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Contingencia de cada señal frente a \textcite{ugalde2026small}. VP: desaparecido según el estudio y detectado por la señal. Fuente: \cod{src/validar_ugalde.py}.}
+\label{tab:contingencia}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Señal & $n$ & VP & FP & FN & VN & Sensib. & Precisión \\
+\midrule
+NDSI: área mínima 2022--2024 $= 0$ & 322 & 17 & 141 & 0 & 164 & 1,00 & 0,11 \\
+\quad solo concluyentes & 304 & 9 & 132 & 0 & 163 & 1,00 & 0,06 \\
+Embedding 2020--2023 $>$ p95 del fondo & 322 & 0 & 0 & 17 & 305 & 0,00 & -- \\
+\quad solo concluyentes & 304 & 0 & 0 & 9 & 295 & 0,00 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La figura~\ref{fig:validacion} muestra dónde caen las cuatro clases en la subcuenca.
+
+\figuraopcional{figuras/mapa_validacion_lamina.png}{0.62\textwidth}{%
+  \caption{Glaciaretes del Maipo alto según la señal NDSI (área mínima 2022--2024 con $\mathrm{NDSI} \geq 0{,}4$ igual a cero) y la lista de \textcite{ugalde2026small}: 17 desaparecidos, 44 candidatos a revisar (con señal en 2020 y cero en algún verano de 2022--2024), 97 ya sin señal en 2020 y 164 con señal en los tres veranos finales. Fuente: IPG2022 (DGA), Sentinel-2 L2A y \textcite{ugalde2026small}. CRS: EPSG:32719. Script: \texttt{src/mapa\_validacion.py -{}-lamina}.}
+  \label{fig:validacion}}
+
+\subsection{El par 2020--2023 llega tarde para los 17 desaparecidos}
+
+Todos tenían ya área cero con $\mathrm{NDSI} \geq 0{,}4$ en el verano de 2020, y nueve se confirmaron con imágenes de ese año. Su cambio de embedding 2020--2023, de \num{0.015} a \num{0.054}, queda siempre bajo el umbral, pero ese par no puede mostrar una desaparición anterior. Por eso la tabla~\ref{tab:pares} repite la comparación en los pares que la rodean.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Glaciaretes cuyo cambio de embedding supera el p95 del fondo. «Tamaño similar»: no desaparecidos de hasta \SI{0.01}{\square\kilo\metre}, el área del mayor desaparecido. $p$: prueba exacta de Fisher de una cola frente a los de tamaño similar, sin corregir por comparaciones múltiples. Fuente: \cod{src/revisar.py pares} sobre \cod{resultados/embedding_por_glaciar.csv}.}
+\label{tab:pares}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Par & Desaparecidos & Resto & Tamaño similar & $p$ \\
+\midrule
+2017--2018 & 6 de 17  & 21 de 305  & 2 de 26  & 0,03 \\
+2018--2019 & 3 de 17  & 8 de 305   & 0 de 26  & 0,06 \\
+2019--2020 & 14 de 17 & 152 de 305 & 15 de 26 & 0,09 \\
+2020--2021 & 10 de 17 & 75 de 305  & 12 de 26 & 0,31 \\
+2021--2022 & 12 de 17 & 134 de 305 & 18 de 26 & 0,60 \\
+2020--2023 & 0 de 17  & 0 de 305   & 0 de 26  & 1,00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Entre 2019 y 2020 el embedding marca a 14 de los 17, pero también a la mitad del resto: ese año cambió la nieve de toda la subcuenca. Antes de 2020 marca a pocos desaparecidos (6 y 3 de 17), aunque en mayor proporción que al resto. Parte de esa diferencia se debe al tamaño. La señal previa existe, entonces, pero es débil y se apoya en muy pocos casos.
+
+De los 141 falsos positivos del NDSI, ninguno es invisible para el sensor: todos superan $\mathrm{NDSI} = 0{,}4$ en algún verano nevado. Un falso positivo tiene área cero en al menos un verano de 2022--2024, no necesariamente en los tres. Se dividen en dos grupos (\cod{src/revisar.py candidatos}):
+\begin{itemize}
+  \item 97 que ya tenían área cero en 2020, porque desaparecieron antes, porque son hielo sucio o porque nunca retuvieron hielo visible; 89 de ellos siguen en cero en 2022 y 2023;
+  \item 44 que tenían señal en 2020 y dan cero en algún verano de 2022--2024. De ellos, 16 dan cero en 2022 y también en 2023, y 41 vuelven a tener señal en 2024, un verano nevado.
+\end{itemize}
+Los 44 son candidatos a revisar, no pérdidas confirmadas: ninguno da cero en los tres veranos, y el NDSI no permite saber si la señal de 2024 es hielo o nieve.
+
+Los falsos positivos están más abajo que el resto (altura media mediana de \SI{4173}{\metre} frente a \SI{4732}{\metre}). El campo \cod{CUBIERTO} del IPG viene vacío para los 322 glaciaretes, así que no permite identificar los cubiertos de detritos.
+
+\section{Interpretación y límites}
+
+La respuesta preliminar es que los embeddings anuales de \SI{10}{\metre} no detectan la desaparición de glaciaretes de forma confiable antes que el NDSI. En los dos pares anteriores a 2020 marcan como máximo a 6 de los 17 desaparecidos, y cuando marcan a la mayoría, entre 2019 y 2020, también marcan a la mitad del resto. La hipótesis inicial no se sostiene para la mayoría de los casos, pero la proporción algo mayor antes de 2020 justifica probar una referencia local en la PEP~2. El NDSI de veranos secos funciona como filtro de alta sensibilidad, pero necesita una revisión caso a caso para descartar las falsas alarmas.
+
+El análisis tiene seis límites principales:
+\begin{itemize}
+  \item el embedding es un resumen anual que mezcla el invierno y el verano;
+  \item el umbral de \num{0.4} no distingue el hielo sucio;
+  \item bajo 10 píxeles de \SI{20}{\metre}, el glaciar no se puede medir (18 en el par 2020--2023);
+  \item la referencia de ruido de fondo es regional y no local;
+  \item el umbral es un percentil de píxeles sueltos y se compara con promedios por glaciar, que varían más en los glaciares chicos; eso puede inflar sus detecciones;
+  \item la serie NDSI parte en 2018 y solo 2020, 2022 y 2023 son veranos de poca nieve, con 17 desaparecidos como referencia.
+\end{itemize}

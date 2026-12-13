@@ -6,8 +6,16 @@ devolvió. Si la pregunta no se puede responder con los datos, la herramienta lo
 dice ("no_se_puede": True y la razón) en vez de devolver un número.
 
 Implementadas y probadas para la PEP 1: contar_glaciares, ndsi_por_glaciar.
+
+Uso desde la terminal (imprime la traza):
+    python src/herramientas.py contar_glaciares
+    python src/herramientas.py ndsi_por_glaciar CL105706051@ 2023
+    python src/herramientas.py cambio_embedding CL105706051@ 2020 2023
 """
+import json
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
@@ -16,9 +24,15 @@ import config as C
 from inventario import filtrar
 
 
+def _ruta_corta(ruta):
+    """Ruta relativa a entregas/pep1, para que la traza sea igual en cualquier computador."""
+    ruta = Path(ruta)
+    return ruta.relative_to(C.RAIZ).as_posix() if ruta.is_relative_to(C.RAIZ) else str(ruta)
+
+
 def _traza(nombre, parametros, fuente, resultado):
     return {
-        "herramienta": nombre, "parametros": parametros, "fuente": str(fuente),
+        "herramienta": nombre, "parametros": parametros, "fuente": _ruta_corta(fuente),
         "resultado": resultado, "hora": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 
@@ -28,12 +42,21 @@ def _no_se_puede(nombre, parametros, razon):
     return {"resultado": r, "traza": _traza(nombre, parametros, "-", r)}
 
 
-def contar_glaciares(cod_scuen: str = C.COD_SCUEN, clase: str = C.CLASE, ruta_ipg=C.IPG_CRUDO):
+def contar_glaciares(cod_scuen: str = C.COD_SCUEN, clase: str = C.CLASE, ruta_ipg=None):
     """Número y área (km², EPSG:32719) de glaciares de una clase en una subcuenca BNA.
 
     Decisión espacial: selección por atributo COD_SCUEN (no por caja) y área en UTM 19S.
+    Sin el IPG2022 completo (no va en el repositorio) usa el inventario ya filtrado, que
+    solo sirve para la subcuenca y la clase del proyecto.
     """
     params = {"cod_scuen": cod_scuen, "clase": clase}
+    if ruta_ipg is None:
+        ruta_ipg = C.IPG_CRUDO if C.IPG_CRUDO.exists() else C.INVENTARIO
+        propia = str(cod_scuen).zfill(4) == C.COD_SCUEN and clase.upper() == C.CLASE
+        if ruta_ipg == C.INVENTARIO and not propia:
+            return _no_se_puede("contar_glaciares", params,
+                                "Falta el IPG2022 completo (datos/crudos/IPG2022.shp); el inventario del "
+                                f"repositorio solo trae {C.CLASE} de la subcuenca {C.COD_SCUEN}.")
     ipg = gpd.read_file(ruta_ipg)
     sel = filtrar(ipg, cod_scuen=str(cod_scuen).zfill(4), clase=clase)
     if sel.empty:
@@ -89,3 +112,14 @@ def cambio_embedding(id_glaciar: str, anio_a: int, anio_b: int,
     r = {"cambio": None if pd.isna(f["cambio"]) else round(float(f["cambio"]), 4),
          "n_pix": int(f["n_pix"]), "no_concluyente": bool(f["no_concluyente"])}
     return {"resultado": r, "traza": _traza("cambio_embedding", params, ruta, r)}
+
+
+if __name__ == "__main__":
+    ops = {"contar_glaciares": contar_glaciares, "ndsi_por_glaciar": ndsi_por_glaciar,
+           "cambio_embedding": cambio_embedding}
+    if len(sys.argv) < 2 or sys.argv[1] not in ops:
+        sys.exit(__doc__)
+    nombre, args = sys.argv[1], sys.argv[2:]
+    if nombre != "contar_glaciares":       # id_glaciar y luego años enteros
+        args = args[:1] + [int(x) for x in args[1:]]
+    print(json.dumps(ops[nombre](*args)["traza"], indent=1, ensure_ascii=False))

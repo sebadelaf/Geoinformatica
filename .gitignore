@@ -1,0 +1,42 @@
+# Credenciales: NUNCA al repositorio
+.env
+.env.*
+*.key
+*.pem
+*.json.key
+service-account*.json
+credentials
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+# Datos pesados y archivos temporales de QGIS y GeoPackage
+*.tif
+*.gpkg-wal
+*.gpkg-shm
+*.qgz~
+# Archivos auxiliares de LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+# Sistema, editores y copias abiertas de Office
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.~lock.*
+~$*

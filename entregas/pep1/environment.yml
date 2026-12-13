@@ -20,3 +20,4 @@ dependencies:
   - planetary-computer
   - odc-stac
   - earthengine-api
+  - openpyxl          # lee el suplementario de Ugalde (src/validar_ugalde.py)

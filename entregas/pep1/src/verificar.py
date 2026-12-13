@@ -11,7 +11,7 @@ Uso:
     python src/verificar.py --glaciar <id> --anio 2023 
     python src/verificar.py --solo-area      # no requiere Earth Engine
 Salida:
-    resultados/verificacion.csv
+    resultados/verificacion.csv  (con --solo-area: resultados/verificacion_area.csv)
 """
 import argparse
 
@@ -114,7 +114,9 @@ def main():
 
     df = pd.DataFrame(filas)
     C.RESULTADOS.mkdir(exist_ok=True)
-    df.to_csv(C.RESULTADOS / "verificacion.csv", index=False, float_format="%.5f")
+    # --solo-area escribe aparte para no borrar las filas de NDSI y embedding (que piden Earth Engine)
+    salida = "verificacion_area.csv" if a.solo_area else "verificacion.csv"
+    df.to_csv(C.RESULTADOS / salida, index=False, float_format="%.5f")
     print(df.to_string(index=False))
 
 

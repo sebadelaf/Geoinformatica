@@ -1,0 +1,12 @@
+\resumenCastellano{
+Este proyecto pregunta si los embeddings satelitales anuales de AlphaEarth \parencite{brown2025alphaearth}, de \SI{10}{\metre}, detectan la desaparición de glaciaretes antes que el índice de nieve NDSI de Sentinel-2. Se analizaron los 322 glaciaretes del Inventario Público de Glaciares 2022 (IPG2022) en la subcuenca del Maipo alto (código BNA 0570; \SI{20.32}{\square\kilo\metre}) entre 2017 y 2024.
+
+El NDSI de fin de verano resulta dominado por la nieve del invierno anterior. Según el año, el área total con $\mathrm{NDSI} \geq 0{,}4$ varía entre \num{6.06} y \SI{13.60}{\square\kilo\metre}. Comparando dos veranos de poca nieve, 2020 y 2023, el área baja de \num{7.12} a \SI{6.06}{\square\kilo\metre}: \SI{-15}{\percent} en tres años. El cambio de embedding no sigue esa baja. Ninguno de los 306 glaciaretes medibles supera el percentil 95 del cambio del terreno sin glaciar, y la correlación de rangos con la pérdida medida por NDSI es de \num{0.03}.
+
+El contraste con los 17 glaciaretes que \textcite{ugalde2026small} dan por desaparecidos en la subcuenca muestra los límites de ambas señales. El NDSI marca los 17, pero con una precisión de \num{0.11}. En 2020 los 17 ya no tenían señal, así que el par 2020--2023 no puede mostrar su desaparición. Antes de esa fecha, el embedding marca como máximo a 6 de los 17. Los desaparecidos tienen un área mediana de \SI{0.0047}{\square\kilo\metre}, nueve veces menor que la del resto.
+
+La respuesta preliminar es que el embedding anual no anticipa la desaparición de forma confiable. Para la PEP~2 queda construir un agente que revise, uno a uno, los falsos positivos del NDSI, empezando por 44 glaciaretes con señal en 2020 que dan cero en algún verano de 2022--2024.
+
+\vspace*{0.5cm}
+\KeywordsES{glaciaretes, embeddings satelitales, AlphaEarth, NDSI, Sentinel-2, Maipo alto.}
+}
